@@ -14,33 +14,18 @@ AMAVKUB is a containerized, Kubernetes-orchestrated deployment of the AMAV multi
 - **Retry-with-exponential-backoff logic** (via `tenacity`) added to both LLM-calling paths, closing a real gap discovered during deployment testing where a single transient upstream error (HTTP 429/5xx) would crash the entire debate mid-run
 
 ## Architecture
-Task input
-│
-▼
-┌─────────────┐
-│  Evidence    │  Tavily web search for grounding context
-└──────┬───────┘
-▼
-┌─────────────┐
-│  Proposer    │  Gemini 2.5 Flash — drafts the first answer
-└──────┬───────┘
-▼
-┌──────────────┬──────────────┐
-│  Critic A     │  Critic B     │  Run in parallel, fully independent
-│  (Groq/Llama) │ (OpenRouter)  │
-└──────┬───────┴──────┬────────┘
-▼              ▼
-└──────┬───────┘
-▼
-┌─────────────┐
-│  Arbiter     │  GitHub Models/GPT-4o-mini — rules on consensus
-└──────┬───────┘
-▼
-Consensus reached? ──No──▶ Revise & loop (max 2 rounds)
-│
-Yes
-▼
-Final answer
+```mermaid
+flowchart TD
+    A[Task input] --> B[Evidence: Tavily search]
+    B --> C[Proposer: Gemini 2.5 Flash]
+    C --> D[Critic A: Groq/Llama-3.3]
+    C --> E[Critic B: OpenRouter]
+    D --> F[Arbiter: GPT-4o-mini]
+    E --> F
+    F --> G{Consensus reached?}
+    G -->|No, max 2 rounds| C
+    G -->|Yes| H[Final answer]
+```
 
 Four independent providers (Google, Groq, OpenRouter, GitHub Models) are used deliberately — the goal is genuine model diversity, so that no single provider's blind spots or failure modes dominate the outcome.
 
