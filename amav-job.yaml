@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: amav-job
+  labels:
+    app: amav
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app: amav
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: amav
+          image: amav:latest
+          imagePullPolicy: Never
+          args: ["Write a one-paragraph summary of the benefits of containerization for ML pipelines."]
+          envFrom:
+            - secretRef:
+                name: amav-secrets
+            - configMapRef:
+                name: amav-config

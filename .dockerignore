@@ -1,0 +1,9 @@
+.git
+.gitignore
+README.md
+outputs/
+minikube-linux-amd64
+__pycache__/
+*.pyc
+.env
+*.egg-info/
